@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>烟台韩宇机电公司 - 员工信息录入系统</title>
+  
+  <!-- 引入外部资源 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#165DFF', // 蓝色作为主色调
+            secondary: '#FFD100', // 黄色作为辅助色
+            success: '#00B42A', // 绿色表示成功
+            danger: '#F53F3F', // 红色表示危险/删除
+            dark: '#1D2129', // 黑色用于文字
+            light: '#F2F3F5', // 浅灰色用于背景
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-shadow {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+      .transition-custom {
+        transition: all 0.3s ease;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark min-h-screen flex flex-col">
+  <!-- 顶部导航栏 -->
+  <header class="bg-white shadow-sm sticky top-0 z-50 transition-custom">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+      <!-- 公司标志和名称 -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10">
+          <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e9849926e1b34b7b81fad59818cb9b11.png~tplv-a9rns2rl98-24:720:720.png?rcl=202510071956096C69BB9A85A61621AFEB&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1760442969&x-signature=cRT015Kqb7ivbfnz%2FUebAFuQZIM%3D" 
+               alt="烟台韩宇机电公司标志" 
+               class="w-full h-full object-contain">
+        </div>
+        <h1 class="text-xl font-bold text-primary hidden sm:block">烟台韩宇机电公司</h1>
+      </div>
+      
+      <!-- 右侧操作区 -->
+      <div class="flex items-center space-x-4">
+        <button class="p-2 rounded-full hover:bg-gray-100 transition-custom relative">
+          <i class="fa fa-bell-o text-gray-600"></i>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-danger rounded-full"></span>
+        </button>
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+            <i class="fa fa-user"></i>
+          </div>
+          <span class="text-sm font-medium hidden sm:block">管理员</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要内容区 -->
+  <main class="flex-grow container mx-auto px-4 py-6">
+    <!-- 页面标题 -->
+    <div class="mb-6">
+      <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-dark">员工信息录入系统</h2>
+      <p class="text-gray-500 mt-1">管理和维护公司员工信息</p>
+    </div>
+    
+    <!-- 功能选项卡 -->
+    <div class="mb-8 border-b border-gray-200">
+      <div class="flex space-x-8">
+        <button id="formTab" class="py-4 px-1 border-b-2 border-primary text-primary font-medium">
+          <i class="fa fa-plus-circle mr-2"></i>新增员工
+        </button>
+        <button id="listTab" class="py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition-custom">
+          <i class="fa fa-list mr-2"></i>员工列表
+        </button>
+      </div>
+    </div>
+    
+    <!-- 表单区域 -->
+    <div id="formSection" class="card-shadow bg-white rounded-lg p-6 mb-8 transform transition-all duration-500">
+      <h3 class="text-lg font-semibold mb-4 flex items-center">
+        <i class="fa fa-user-plus text-primary mr-2"></i>员工信息录入
+      </h3>
+      
+      <form id="employeeForm" class="space-y-6">
+        <!-- 基本信息 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">姓名 <span class="text-danger">*</span></label>
+            <input type="text" id="name" name="name" required
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+          </div>
+          
+          <div>
+            <label for="gender" class="block text-sm font-medium text-gray-700 mb-1">性别 <span class="text-danger">*</span></label>
+            <select id="gender" name="gender" required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+              <option value="">请选择</option>
+              <option value="男">男</option>
+              <option value="女">女</option>
+            </select>
+          </div>
+          
+          <div>
+            <label for="birthdate" class="block text-sm font-medium text-gray-700 mb-1">出生日期</label>
+            <input type="date" id="birthdate" name="birthdate"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+          </div>
+          
+          <div>
+            <label for="idCard" class="block text-sm font-medium text-gray-700 mb-1">身份证号</label>
+            <input type="text" id="idCard" name="idCard" placeholder="18位身份证号码"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+          </div>
+          
+          <div>
+            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">联系电话 <span class="text-danger">*</span></label>
+            <input type="tel" id="phone" name="phone" required placeholder="11位手机号码"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+          </div>
+          
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">电子邮箱</label>
+            <input type="email" id="email" name="email" placeholder="example@company.com"
+                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+          </div>
+        </div>
+        
+        <!-- 工作信息 -->
+        <div class="pt-4 border-t border-gray-100">
+          <h4 class="text-md font-medium mb-4">工作信息</h4>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="department" class="block text-sm font-medium text-gray-700 mb-1">部门 <span class="text-danger">*</span></label>
+              <select id="department" name="department" required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+                <option value="">请选择</option>
+                <option value="技术部">技术部</option>
+                <option value="销售部">销售部</option>
+                <option value="财务部">财务部</option>
+                <option value="人力资源部">人力资源部</option>
+                <option value="行政部">行政部</option>
+                <option value="生产部">生产部</option>
+              </select>
+            </div>
+            
+            <div>
+              <label for="position" class="block text-sm font-medium text-gray-700 mb-1">职位 <span class="text-danger">*</span></label>
+              <input type="text" id="position" name="position" required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            </div>
+            
+            <div>
+              <label for="hireDate" class="block text-sm font-medium text-gray-700 mb-1">入职日期 <span class="text-danger">*</span></label>
+              <input type="date" id="hireDate" name="hireDate" required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            </div>
+            
+            <div>
+              <label for="employmentType" class="block text-sm font-medium text-gray-700 mb-1">用工类型 <span class="text-danger">*</span></label>
+              <select id="employmentType" name="employmentType" required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+                <option value="">请选择</option>
+                <option value="正式员工">正式员工</option>
+                <option value="试用期">试用期</option>
+                <option value="实习生">实习生</option>
+                <option value="劳务派遣">劳务派遣</option>
+              </select>
+            </div>
+            
+            <div>
+              <label for="salary" class="block text-sm font-medium text-gray-700 mb-1">薪资 (元/月)</label>
+              <input type="number" id="salary" name="salary" min="0" step="100"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            </div>
+            
+            <div>
+              <label for="manager" class="block text-sm font-medium text-gray-700 mb-1">直接上级</label>
+              <input type="text" id="manager" name="manager" placeholder="上级姓名"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            </div>
+          </div>
+        </div>
+        
+        <!-- 其他信息 -->
+        <div class="pt-4 border-t border-gray-100">
+          <h4 class="text-md font-medium mb-4">其他信息</h4>
+          
+          <div class="grid grid-cols-1 gap-6">
+            <div>
+              <label for="address" class="block text-sm font-medium text-gray-700 mb-1">家庭住址</label>
+              <textarea id="address" name="address" rows="2"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none"></textarea>
+            </div>
+            
+            <div>
+              <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+              <textarea id="notes" name="notes" rows="3"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 提交按钮 -->
+        <div class="flex justify-end space-x-4 pt-4 border-t border-gray-100">
+          <button type="reset" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-custom">
+            <i class="fa fa-refresh mr-1"></i>重置
+          </button>
+          <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-custom shadow-md hover:shadow-lg">
+            <i class="fa fa-save mr-1"></i>保存信息
+          </button>
+        </div>
+      </form>
+    </div>
+    
+    <!-- 列表区域 (默认隐藏) -->
+    <div id="listSection" class="hidden card-shadow bg-white rounded-lg p-6 transform transition-all duration-500">
+      <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+        <h3 class="text-lg font-semibold flex items-center">
+          <i class="fa fa-users text-primary mr-2"></i>员工列表
+        </h3>
+        
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative">
+            <input type="text" id="searchInput" placeholder="搜索员工..."
+                  class="w-full sm:w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          </div>
+          
+          <select id="departmentFilter" 
+                  class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            <option value="">所有部门</option>
+            <option value="技术部">技术部</option>
+            <option value="销售部">销售部</option>
+            <option value="财务部">财务部</option>
+            <option value="人力资源部">人力资源部</option>
+            <option value="行政部">行政部</option>
+            <option value="生产部">生产部</option>
+          </select>
+        </div>
+      </div>
+      
+      <!-- 员工表格 -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">序号</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">姓名</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">性别</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">部门</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">职位</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">入职日期</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">联系电话</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+            </tr>
+          </thead>
+          <tbody id="employeeTableBody" class="bg-white divide-y divide-gray-200">
+            <!-- 表格内容将通过JavaScript动态生成 -->
+            <tr class="text-center">
+              <td colspan="8" class="px-6 py-10 text-gray-500">
+                <div class="flex flex-col items-center">
+                  <i class="fa fa-file-text-o text-4xl mb-3 text-gray-300"></i>
+                  <p>暂无员工数据，请先添加员工</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- 分页控件 -->
+      <div class="flex items-center justify-between px-4 py-3 sm:px-6 mt-4">
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p class="text-sm text-gray-700">
+              显示第 <span class="font-medium">1</span> 到 <span class="font-medium">0</span> 条，共 <span class="font-medium" id="totalEmployees">0</span> 条记录
+            </p>
+          </div>
+          <div>
+            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+              <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                <span class="sr-only">上一页</span>
+                <i class="fa fa-chevron-left text-xs"></i>
+              </a>
+              <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">1</a>
+              <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                <span class="sr-only">下一页</span>
+                <i class="fa fa-chevron-right text-xs"></i>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-white border-t border-gray-200 py-4">
+    <div class="container mx-auto px-4 text-center text-sm text-gray-500">
+      <p>© 2023 烟台韩宇机电公司 版权所有</p>
+    </div>
+  </footer>
+
+  <!-- 编辑员工模态框 (默认隐藏) -->
+  <div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto m-4 transform transition-all">
+      <div class="p-6 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
+        <h3 class="text-lg font-semibold">编辑员工信息</h3>
+        <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+          <i class="fa fa-times text-xl"></i>
+        </button>
+      </div>
+      
+      <div class="p-6">
+        <form id="editForm" class="space-y-6">
+          <!-- 隐藏的员工ID -->
+          <input type="hidden" id="editId">
+          
+          <!-- 与新增员工表单相同的字段 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="editName" class="block text-sm font-medium text-gray-700 mb-1">姓名 <span class="text-danger">*</span></label>
+              <input type="text" id="editName" name="editName" required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            </div>
+            
+            <div>
+              <label for="editGender" class="block text-sm font-medium text-gray-700 mb-1">性别 <span class="text-danger">*</span></label>
+              <select id="editGender" name="editGender" required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+                <option value="">请选择</option>
+                <option value="男">男</option>
+                <option value="女">女</option>
+              </select>
+            </div>
+            
+            <div>
+              <label for="editBirthdate" class="block text-sm font-medium text-gray-700 mb-1">出生日期</label>
+              <input type="date" id="editBirthdate" name="editBirthdate"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            </div>
+            
+            <div>
+              <label for="editIdCard" class="block text-sm font-medium text-gray-700 mb-1">身份证号</label>
+              <input type="text" id="editIdCard" name="editIdCard" placeholder="18位身份证号码"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            </div>
+            
+            <div>
+              <label for="editPhone" class="block text-sm font-medium text-gray-700 mb-1">联系电话 <span class="text-danger">*</span></label>
+              <input type="tel" id="editPhone" name="editPhone" required placeholder="11位手机号码"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            </div>
+            
+            <div>
+              <label for="editEmail" class="block text-sm font-medium text-gray-700 mb-1">电子邮箱</label>
+              <input type="email" id="editEmail" name="editEmail" placeholder="example@company.com"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+            </div>
+          </div>
+          
+          <div class="pt-4 border-t border-gray-100">
+            <h4 class="text-md font-medium mb-4">工作信息</h4>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label for="editDepartment" class="block text-sm font-medium text-gray-700 mb-1">部门 <span class="text-danger">*</span></label>
+                <select id="editDepartment" name="editDepartment" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+                  <option value="">请选择</option>
+                  <option value="技术部">技术部</option>
+                  <option value="销售部">销售部</option>
+                  <option value="财务部">财务部</option>
+                  <option value="人力资源部">人力资源部</option>
+                  <option value="行政部">行政部</option>
+                  <option value="生产部">生产部</option>
+                </select>
+              </div>
+              
+              <div>
+                <label for="editPosition" class="block text-sm font-medium text-gray-700 mb-1">职位 <span class="text-danger">*</span></label>
+                <input type="text" id="editPosition" name="editPosition" required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+              </div>
+              
+              <div>
+                <label for="editHireDate" class="block text-sm font-medium text-gray-700 mb-1">入职日期 <span class="text-danger">*</span></label>
+                <input type="date" id="editHireDate" name="editHireDate" required
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+              </div>
+              
+              <div>
+                <label for="editEmploymentType" class="block text-sm font-medium text-gray-700 mb-1">用工类型 <span class="text-danger">*</span></label>
+                <select id="editEmploymentType" name="editEmploymentType" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+                  <option value="">请选择</option>
+                  <option value="正式员工">正式员工</option>
+                  <option value="试用期">试用期</option>
+                  <option value="实习生">实习生</option>
+                  <option value="劳务派遣">劳务派遣</option>
+                </select>
+              </div>
+              
+              <div>
+                <label for="editSalary" class="block text-sm font-medium text-gray-700 mb-1">薪资 (元/月)</label>
+                <input type="number" id="editSalary" name="editSalary" min="0" step="100"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+              </div>
+              
+              <div>
+                <label for="editManager" class="block text-sm font-medium text-gray-700 mb-1">直接上级</label>
+                <input type="text" id="editManager" name="editManager" placeholder="上级姓名"
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none">
+              </div>
+            </div>
+          </div>
+          
+          <div class="pt-4 border-t border-gray-100">
+            <h4 class="text-md font-medium mb-4">其他信息</h4>
+            
+            <div class="grid grid-cols-1 gap-6">
+              <div>
+                <label for="editAddress" class="block text-sm font-medium text-gray-700 mb-1">家庭住址</label>
+                <textarea id="editAddress" name="editAddress" rows="2"
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none"></textarea>
+              </div>
+              
+              <div>
+                <label for="editNotes" class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                <textarea id="editNotes" name="editNotes" rows="3"
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition-custom outline-none"></textarea>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex justify-end space-x-4 pt-4 border-t border-gray-100">
+            <button type="button" id="cancelEdit" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-custom">
+              取消
+            </button>
+            <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-custom shadow-md hover:shadow-lg">
+              <i class="fa fa-save mr-1"></i>保存修改
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认删除模态框 (默认隐藏) -->
+  <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg w-full max-w-md m-4">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold">确认删除</h3>
+      </div>
+      
+      <div class="p-6">
+        <p class="text-gray-700 mb-6">您确定要删除这位员工的信息吗？此操作不可撤销。</p>
+        <input type="hidden" id="deleteId">
+        
+        <div class="flex justify-end space-x-4">
+          <button id="cancelDelete" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-custom">
+            取消
+          </button>
+          <button id="confirmDelete" class="px-6 py-2 bg-danger text-white rounded-lg hover:bg-danger/90 transition-custom shadow-md hover:shadow-lg">
+            <i class="fa fa-trash mr-1"></i>确认删除
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通知提示框 -->
+  <div id="notification" class="fixed top-4 right-4 max-w-sm w-full bg-white rounded-lg shadow-lg p-4 transform translate-x-full transition-transform duration-300 z-50 flex items-start">
+    <div id="notificationIcon" class="mr-3 mt-0.5">
+      <i class="fa fa-check-circle text-success text-xl"></i>
+    </div>
+    <div class="flex-1">
+      <h4 id="notificationTitle" class="font-medium text-gray-900">操作成功</h4>
+      <p id="notificationMessage" class="text-sm text-gray-500 mt-1">员工信息已成功保存</p>
+    </div>
+    <button id="closeNotification" class="ml-4 text-gray-400 hover:text-gray-500">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // 存储员工数据
+    let employees = JSON.parse(localStorage.getItem('employees')) || [];
+    let currentEmployeeId = null;
+    
+    // DOM 元素
+    const formTab = document.getElementById('formTab');
+    const listTab = document.getElementById('listTab');
+    const formSection = document.getElementById('formSection');
+    const listSection = document.getElementById('listSection');
+    const employeeForm = document.getElementById('employeeForm');
+    const editForm = document.getElementById('editForm');
+    const employeeTableBody = document.getElementById('employeeTableBody');
+    const totalEmployees = document.getElementById('totalEmployees');
+    const searchInput = document.getElementById('searchInput');
+    const departmentFilter = document.getElementById('departmentFilter');
+    const editModal = document.getElementById('editModal');
+    const deleteModal = document.getElementById('deleteModal');
+    const closeModal = document.getElementById('closeModal');
+    const cancelEdit = document.getElementById('cancelEdit');
+    const cancelDelete = document.getElementById('cancelDelete');
+    const confirmDelete = document.getElementById('confirmDelete');
+    const notification = document.getElementById('notification');
+    const closeNotification = document.getElementById('closeNotification');
+    
+    // 初始化页面
+    document.addEventListener('DOMContentLoaded', () => {
+      renderEmployeeList();
+      
+      // 选项卡切换
+      formTab.addEventListener('click', () => {
+        formSection.classList.remove('hidden');
+        listSection.classList.add('hidden');
+        formTab.classList.add('border-primary', 'text-primary');
+        formTab.classList.remove('border-transparent', 'text-gray-500');
+        listTab.classList.add('border-transparent', 'text-gray-500');
+        listTab.classList.remove('border-primary', 'text-primary');
+      });
+      
+      listTab.addEventListener('click', () => {
+        listSection.classList.remove('hidden');
+        formSection.classList.add('hidden');
+        listTab.classList.add('border-primary', 'text-primary');
+        listTab.classList.remove('border-transparent', 'text-gray-500');
+        formTab.classList.add('border-transparent', 'text-gray-500');
+        formTab.classList.remove('border-primary', 'text-primary');
+      });
+      
+      // 表单提交
+      employeeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveEmployee();
+      });
+      
+      // 编辑表单提交
+      editForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        updateEmployee();
+      });
+      
+      // 关闭模态框
+      closeModal.addEventListener('click', () => {
+        editModal.classList.add('hidden');
+      });
+      
+      cancelEdit.addEventListener('click', () => {
+        editModal.classList.add('hidden');
+      });
+      
+      // 取消删除
+      cancelDelete.addEventListener('click', () => {
+        deleteModal.classList.add('hidden');
+      });
+      
+      // 确认删除
+      confirmDelete.addEventListener('click', () => {
+        performDelete();
+      });
+      
+      // 关闭通知
+      closeNotification.addEventListener('click', () => {
+        hideNotification();
+      });
+      
+      // 搜索和筛选
+      searchInput.addEventListener('input', renderEmployeeList);
+      departmentFilter.addEventListener('change', renderEmployeeList);
+    });
+    
+    // 保存员工信息
+    function saveEmployee() {
+      const employee = {
+        id: Date.now().toString(),
+        name: document.getElementById('name').value,
+        gender: document.getElementById('gender').value,
+        birthdate: document.getElementById('birthdate').value,
+        idCard: document.getElementById('idCard').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        department: document.getElementById('department').value,
+        position: document.getElementById('position').value,
+        hireDate: document.getElementById('hireDate').value,
+        employmentType: document.getElementById('employmentType').value,
+        salary: document.getElementById('salary').value,
+        manager: document.getElementById('manager').value,
+        address: document.getElementById('address').value,
+        notes: document.getElementById('notes').value
+      };
+      
+      employees.push(employee);
+      saveToLocalStorage();
+      employeeForm.reset();
+      renderEmployeeList();
+      
+      showNotification('success', '操作成功', '员工信息已成功添加');
+      
+      // 自动切换到列表视图
+      listTab.click();
+    }
+    
+    // 编辑员工信息
+    function editEmployee(id) {
+      const employee = employees.find(emp => emp.id === id);
+      if (!employee) return;
+      
+      currentEmployeeId = id;
+      
+      // 填充编辑表单
+      document.getElementById('editId').value = employee.id;
+      document.getElementById('editName').value = employee.name || '';
+      document.getElementById('editGender').value = employee.gender || '';
+      document.getElementById('editBirthdate').value = employee.birthdate || '';
+      document.getElementById('editIdCard').value = employee.idCard || '';
+      document.getElementById('editPhone').value = employee.phone || '';
+      document.getElementById('editEmail').value = employee.email || '';
+      document.getElementById('editDepartment').value = employee.department || '';
+      document.getElementById('editPosition').value = employee.position || '';
+      document.getElementById('editHireDate').value = employee.hireDate || '';
+      document.getElementById('editEmploymentType').value = employee.employmentType || '';
+      document.getElementById('editSalary').value = employee.salary || '';
+      document.getElementById('editManager').value = employee.manager || '';
+      document.getElementById('editAddress').value = employee.address || '';
+      document.getElementById('editNotes').value = employee.notes || '';
+      
+      // 显示编辑模态框
+      editModal.classList.remove('hidden');
+    }
+    
+    // 更新员工信息
+    function updateEmployee() {
+      if (!currentEmployeeId) return;
+      
+      const index = employees.findIndex(emp => emp.id === currentEmployeeId);
+      if (index === -1) return;
+      
+      // 更新员工数据
+      employees[index] = {
+        id: currentEmployeeId,
+        name: document.getElementById('editName').value,
+        gender: document.getElementById('editGender').value,
+        birthdate: document.getElementById('editBirthdate').value,
+        idCard: document.getElementById('editIdCard').value,
+        phone: document.getElementById('editPhone').value,
+        email: document.getElementById('editEmail').value,
+        department: document.getElementById('editDepartment').value,
+        position: document.getElementById('editPosition').value,
+        hireDate: document.getElementById('editHireDate').value,
+        employmentType: document.getElementById('editEmploymentType').value,
+        salary: document.getElementById('editSalary').value,
+        manager: document.getElementById('editManager').value,
+        address: document.getElementById('editAddress').value,
+        notes: document.getElementById('editNotes').value
+      };
+      
+      saveToLocalStorage();
+      renderEmployeeList();
+      editModal.classList.add('hidden');
+      
+      showNotification('success', '操作成功', '员工信息已成功更新');
+    }
+    
+    // 准备删除员工
+    function prepareDelete(id) {
+      document.getElementById('deleteId').value = id;
+      deleteModal.classList.remove('hidden');
+    }
+    
+    // 执行删除操作
+    function performDelete() {
+      const id = document.getElementById('deleteId').value;
+      employees = employees.filter(emp => emp.id !== id);
+      
+      saveToLocalStorage();
+      renderEmployeeList();
+      deleteModal.classList.add('hidden');
+      
+      showNotification('success', '操作成功', '员工信息已成功删除');
+    }
+    
+    // 渲染员工列表
+    function renderEmployeeList() {
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      const department = departmentFilter.value;
+      
+      // 筛选员工
+      let filteredEmployees = employees;
+      
+      if (searchTerm) {
+        filteredEmployees = filteredEmployees.filter(emp => 
+          emp.name.toLowerCase().includes(searchTerm) ||
+          emp.phone.includes(searchTerm) ||
+          emp.position.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      if (department) {
+        filteredEmployees = filteredEmployees.filter(emp => emp.department === department);
+      }
+      
+      // 更新总数
+      totalEmployees.textContent = employees.length;
+      
+      // 清空表格
+      employeeTableBody.innerHTML = '';
+      
+      // 没有数据时显示提示
+      if (filteredEmployees.length === 0) {
+        employeeTableBody.innerHTML = `
+          <tr class="text-center">
+            <td colspan="8" class="px-6 py-10 text-gray-500">
+              <div class="flex flex-col items-center">
+                <i class="fa fa-file-text-o text-4xl mb-3 text-gray-300"></i>
+                <p>没有找到匹配的员工数据</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      // 添加员工数据到表格
+      filteredEmployees.forEach((employee, index) => {
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-gray-50 transition-custom';
+        row.innerHTML = `
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${index + 1}</td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="text-sm font-medium text-gray-900">${employee.name}</div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${employee.gender}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${employee.department}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${employee.position}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatDate(employee.hireDate)}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${employee.phone}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+            <button onclick="editEmployee('${employee.id}')" class="text-primary hover:text-primary/80 mr-3 transition-custom">
+              <i class="fa fa-pencil mr-1"></i>编辑
+            </button>
+            <button onclick="prepareDelete('${employee.id}')" class="text-danger hover:text-danger/80 transition-custom">
+              <i class="fa fa-trash mr-1"></i>删除
+            </button>
+          </td>
+        `;
+        employeeTableBody.appendChild(row);
+      });
+    }
+    
+    // 保存数据到本地存储
+    function saveToLocalStorage() {
+      localStorage.setItem('employees', JSON.stringify(employees));
+    }
+    
+    // 显示通知
+    function showNotification(type, title, message) {
+      const notificationEl = document.getElementById('notification');
+      const iconEl = document.getElementById('notificationIcon').querySelector('i');
+      const titleEl = document.getElementById('notificationTitle');
+      const messageEl = document.getElementById('notificationMessage');
+      
+      // 设置通知类型
+      iconEl.className = '';
+      if (type === 'success') {
+        iconEl.className = 'fa fa-check-circle text-success text-xl';
+      } else if (type === 'error') {
+        iconEl.className = 'fa fa-exclamation-circle text-danger text-xl';
+      } else if (type === 'warning') {
+        iconEl.className = 'fa fa-exclamation-triangle text-yellow-500 text-xl';
+      }
+      
+      // 设置内容
+      titleEl.textContent = title;
+      messageEl.textContent = message;
+      
+      // 显示通知
+      notificationEl.classList.remove('translate-x-full');
+      
+      // 3秒后自动隐藏
+      setTimeout(hideNotification, 3000);
+    }
+    
+    // 隐藏通知
+    function hideNotification() {
+      notification.classList.add('translate-x-full');
+    }
+    
+    // 格式化日期
+    function formatDate(dateString) {
+      if (!dateString) return '';
+      const date = new Date(dateString);
+      return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
+    }
+  </script>
